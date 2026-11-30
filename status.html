@@ -1,0 +1,77 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Appointments</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<nav>
+    <h2>Care & Cure Hospital</h2>
+    <div>
+        <a href="/">Home</a>
+        <a href="/patient/logout">Logout</a>
+    </div>
+</nav>
+
+<main class="container">
+    <h1>My Appointments</h1>
+    <p>Welcome, {{ session.get('patient_name') }}!</p>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <p>{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <div class="table-wrap">
+        <table>
+            <tr>
+                <th>ID</th>
+                <th>Doctor</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+
+            {% for appointment in appointments %}
+            <tr>
+                <td>{{ appointment.id }}</td>
+                <td>{{ appointment.doctor }}</td>
+                <td>{{ appointment.date }}</td>
+                <td>{{ appointment.time }}</td>
+                <td>
+                    <span class="status {{ appointment.status|lower }}">
+                        {{ appointment.status or 'Pending' }}
+                    </span>
+                </td>
+                <td>
+                    {% if appointment.status == 'Pending' %}
+                    <form action="/cancel/{{ appointment.id }}" method="POST"
+                          onsubmit="return confirm('Cancel this appointment?');">
+                        <button class="danger" type="submit">Cancel</button>
+                    </form>
+                    {% else %}
+                        No action
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6">You have not booked any appointments yet.</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <a class="btn" href="/">Book Another Appointment</a>
+</main>
+
+</body>
+</html>

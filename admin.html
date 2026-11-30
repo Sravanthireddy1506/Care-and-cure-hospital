@@ -1,0 +1,123 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard - Care & Cure Hospital</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<nav>
+    <h2>Care & Cure Hospital</h2>
+    <div>
+        <a href="/appointments">Dashboard</a>
+        <a href="/doctors">Manage Doctors</a>
+        <a href="/logout">Logout</a>
+    </div>
+</nav>
+
+<main class="container">
+    <h1>Admin Dashboard</h1>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <p>{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <div class="dashboard">
+        <div class="card">
+            <h3>Total Appointments</h3>
+            <h2>{{ counts.total or 0 }}</h2>
+        </div>
+        <div class="card">
+            <h3>Pending</h3>
+            <h2>{{ counts.pending or 0 }}</h2>
+        </div>
+        <div class="card">
+            <h3>Approved</h3>
+            <h2>{{ counts.approved or 0 }}</h2>
+        </div>
+        <div class="card">
+            <h3>Rejected</h3>
+            <h2>{{ counts.rejected or 0 }}</h2>
+        </div>
+        <div class="card">
+            <h3>Cancelled</h3>
+            <h2>{{ counts.cancelled or 0 }}</h2>
+        </div>
+    </div>
+
+    <h2>Appointment Details</h2>
+
+    <form action="/appointments" method="GET" class="search-box">
+        <input type="text" name="search"
+               placeholder="Search patient name or email"
+               value="{{ search }}">
+        <button type="submit">Search</button>
+        <a class="btn" href="/appointments">Show All</a>
+    </form>
+
+    <div class="table-wrap">
+        <table>
+            <tr>
+                <th>ID</th>
+                <th>Patient</th>
+                <th>Email</th>
+                <th>Doctor</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Status</th>
+                <th>Update</th>
+                <th>Delete</th>
+            </tr>
+
+            {% for appointment in appointments %}
+            <tr>
+                <td>{{ appointment.id }}</td>
+                <td>{{ appointment.name }}</td>
+                <td>{{ appointment.email }}</td>
+                <td>{{ appointment.doctor }}</td>
+                <td>{{ appointment.date }}</td>
+                <td>{{ appointment.time }}</td>
+                <td>
+                    <span class="status {{ appointment.status|lower }}">
+                        {{ appointment.status or 'Pending' }}
+                    </span>
+                </td>
+                <td>
+                    <form action="/update_status/{{ appointment.id }}" method="POST">
+                        <select name="status">
+                            <option value="Pending">Pending</option>
+                            <option value="Approved">Approved</option>
+                            <option value="Rejected">Rejected</option>
+                        </select>
+                        <button type="submit">Update</button>
+                    </form>
+                </td>
+                <td>
+                    <form action="/delete/{{ appointment.id }}" method="POST"
+                          onsubmit="return confirm('Delete this appointment?');">
+                        <button class="danger" type="submit">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="9">No appointments found.</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+</main>
+
+</body>
+</html>
+
+
+
+
