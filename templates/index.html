@@ -1,0 +1,142 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Care & Cure Hospital</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<nav>
+    <h2>Care & Cure Hospital</h2>
+    <div>
+        <a href="/">Home</a>
+        <a href="#services">Services</a>
+        <a href="#doctors">Doctors</a>
+
+        {% if session.get('patient_id') %}
+            <a href="/my_appointments">My Appointments</a>
+            <a href="/patient/logout">Logout</a>
+        {% else %}
+            <a href="/patient/login">Patient Login</a>
+            <a href="/register">Register</a>
+        {% endif %}
+    </div>
+</nav>
+
+<header class="hero">
+    <h1>Your Health, Our Priority</h1>
+    <p>Quality healthcare with care, trust and compassion.</p>
+    {% if session.get('patient_id') %}
+        <a class="btn" href="#booking">Book Appointment</a>
+    {% else %}
+        <a class="btn" href="/register">Register to Book</a>
+    {% endif %}
+    <a class="btn secondary" href="/patient/login">Patient Login</a>
+</header>
+
+{% with messages = get_flashed_messages() %}
+    {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <p>{{ message }}</p>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endwith %}
+
+<section class="section" id="services">
+    <h2>Our Medical Services</h2>
+    <div class="cards">
+        <div class="card">
+            <h3>General Medicine</h3>
+            <p>General health consultations and checkups.</p>
+        </div>
+        <div class="card">
+            <h3>Cardiology</h3>
+            <p>Heart health consultation and care.</p>
+        </div>
+        <div class="card">
+            <h3>Orthopedics</h3>
+            <p>Bone, joint and muscle care.</p>
+        </div>
+        <div class="card">
+            <h3>Pediatrics</h3>
+            <p>Healthcare services for children.</p>
+        </div>
+    </div>
+</section>
+
+<section class="section" id="doctors">
+    <h2>Our Doctors</h2>
+    <div class="cards">
+        {% for doctor in doctors %}
+        <div class="card">
+            <h3>{{ doctor.name }}</h3>
+            <p>{{ doctor.specialization }}</p>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+{% if session.get('patient_id') %}
+<section class="section" id="booking">
+    <h2>Book an Appointment</h2>
+
+    <form class="form-box" action="/book" method="POST">
+        <p>Patient: <strong>{{ session.get('patient_name') }}</strong></p>
+
+        <label>Select Doctor</label>
+        <select name="doctor" required>
+            <option value="">Choose a doctor</option>
+            {% for doctor in doctors %}
+            <option value="{{ doctor.name }}">
+                {{ doctor.name }} - {{ doctor.specialization }}
+            </option>
+            {% endfor %}
+        </select>
+
+        <label>Appointment Date</label>
+        <input type="date" name="date" required>
+
+        <label>Appointment Time</label>
+        <input type="time" name="time" required>
+
+        <button type="submit">Book Appointment</button>
+    </form>
+</section>
+{% else %}
+<section class="section" id="booking">
+    <h2>Book Your Appointment</h2>
+    <p>Please register or login to book an appointment.</p>
+    <a class="btn" href="/register">Patient Registration</a>
+</section>
+{% endif %}
+
+<section class="section">
+    <h2>Why Choose Care & Cure?</h2>
+    <div class="cards">
+        <div class="card">
+            <h3>Quality Care</h3>
+            <p>Patient-focused healthcare services.</p>
+        </div>
+        <div class="card">
+            <h3>Easy Booking</h3>
+            <p>Convenient online appointment booking.</p>
+        </div>
+        <div class="card">
+            <h3>Quick Updates</h3>
+            <p>Check your appointment status online.</p>
+        </div>
+    </div>
+</section>
+
+<footer>
+    <h3>Care & Cure Hospital</h3>
+    <p>Your Health, Our Priority</p>
+    <a href="/login">Admin Login</a>
+    <p>© 2026 Care & Cure Hospital</p>
+</footer>
+
+</body>
+</html>

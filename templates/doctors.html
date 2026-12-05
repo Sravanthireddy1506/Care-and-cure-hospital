@@ -1,0 +1,88 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Manage Doctors</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<nav>
+    <h2>Care & Cure Hospital</h2>
+    <div>
+        <a href="/appointments">Dashboard</a>
+        <a href="/doctors">Doctors</a>
+        <a href="/logout">Logout</a>
+    </div>
+</nav>
+
+<main class="container">
+    <h1>Manage Doctors</h1>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <p>{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    {% if edit_doctor %}
+        <h2>Edit Doctor</h2>
+        <form class="form-box" method="POST"
+              action="/edit_doctor/{{ edit_doctor.id }}">
+            <input type="text" name="name"
+                   value="{{ edit_doctor.name }}" required>
+            <input type="text" name="specialization"
+                   value="{{ edit_doctor.specialization }}" required>
+            <button type="submit">Save Changes</button>
+            <a class="btn" href="/doctors">Cancel</a>
+        </form>
+    {% else %}
+        <h2>Add New Doctor</h2>
+        <form class="form-box" method="POST" action="/doctors">
+            <input type="text" name="name"
+                   placeholder="Doctor Name" required>
+            <input type="text" name="specialization"
+                   placeholder="Specialization" required>
+            <button type="submit">Add Doctor</button>
+        </form>
+    {% endif %}
+
+    {% if doctors %}
+    <h2>Doctor List</h2>
+    <div class="table-wrap">
+        <table>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Specialization</th>
+                <th>Edit</th>
+                <th>Delete</th>
+            </tr>
+
+            {% for doctor in doctors %}
+            <tr>
+                <td>{{ doctor.id }}</td>
+                <td>{{ doctor.name }}</td>
+                <td>{{ doctor.specialization }}</td>
+                <td>
+                    <a href="/edit_doctor/{{ doctor.id }}">Edit</a>
+                </td>
+                <td>
+                    <form action="/delete_doctor/{{ doctor.id }}" method="POST"
+                          onsubmit="return confirm('Delete this doctor?');">
+                        <button class="danger" type="submit">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+    {% endif %}
+</main>
+
+</body>
+</html>
